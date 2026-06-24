@@ -4,7 +4,9 @@ Copyright © 2026 vinakulk<kulkarnivinay621@gmail.com>
 package cmd
 
 import (
+	"fmt"
 	"os"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -18,7 +20,17 @@ var rootCmd = &cobra.Command{
 	Long:  "AI in terminal",
 	// Uncomment the following line if your bare application
 	// has an action associated with it:
-	// Run: func(cmd *cobra.Command, args []string) { },
+	RunE: func(cmd *cobra.Command, args []string) error {
+		var question string
+		if len(args) == 0 {
+			return cmd.Help()
+		}
+		if len(args) > 0 {
+			question = strings.Join(args, " ")
+		}
+		fmt.Println(question)
+		return nil
+	},
 }
 
 // Execute adds all child commands to the root command and sets flags appropriately.
