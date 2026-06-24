@@ -4,6 +4,7 @@ Copyright © 2026 vinakulk<kulkarnivinay621@gmail.com>
 package cmd
 
 import (
+	"bufio"
 	"fmt"
 	"os"
 	"strings"
@@ -21,14 +22,35 @@ var rootCmd = &cobra.Command{
 	// Uncomment the following line if your bare application
 	// has an action associated with it:
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var question string
+		var (
+			question  string
+			pipeInput string
+		)
+
+		stat, err := os.Stdin.Stat()
+		if err != nil {
+			panic(err)
+		}
+
+		// Check if stdin is NOT a character device (i.e., it is piped)
+		if (stat.Mode() & os.ModeCharDevice) == 0 {
+			// Data is piped in. Read it.
+			// If the pipe is empty, scanner.Scan() will just return false immediately.
+			scanner := bufio.NewScanner(os.Stdin)
+			for scanner.Scan() {
+				pipeInput = scanner.Text()
+			}
+		}
+
 		if len(args) == 0 {
 			return cmd.Help()
 		}
 		if len(args) > 0 {
 			question = strings.Join(args, " ")
 		}
+
 		fmt.Println(question)
+		fmt.Println(pipeInput)
 		return nil
 	},
 }
