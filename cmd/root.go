@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
+	requests "github.com/vinaykulk621/shelly/internal/request"
 )
 
 var cfgFile string
@@ -49,8 +50,9 @@ var rootCmd = &cobra.Command{
 			question = strings.Join(args, " ")
 		}
 
-		fmt.Println(question)
-		fmt.Println(pipeInput)
+		prompt := fmt.Sprintf("PipedData: %s\n\nUserQuestion: %s", pipeInput, question)
+		requests.AnthropicResponse(prompt)
+
 		return nil
 	},
 }
