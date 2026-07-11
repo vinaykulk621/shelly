@@ -51,7 +51,20 @@ var rootCmd = &cobra.Command{
 		}
 
 		prompt := fmt.Sprintf("PipedData: %s\n\nUserQuestion: %s", pipeInput, question)
-		requests.AnthropicResponse(prompt)
+
+		_, ok := os.LookupEnv("ANTHROPIC_API_KEY")
+		if ok {
+			requests.AnthropicResponse(prompt)
+			return nil
+		}
+
+		_, ok = os.LookupEnv("OPENAI_API_KEY")
+		if ok {
+			requests.OAIResponse(prompt)
+			return nil
+		}
+
+		fmt.Println("No Anthropic or OpenAI API key found. Please set either `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` in your environment.")
 
 		return nil
 	},
