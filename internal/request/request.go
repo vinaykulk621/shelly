@@ -9,6 +9,8 @@ import (
 	"runtime"
 
 	"github.com/anthropics/anthropic-sdk-go"
+	"github.com/openai/openai-go/v3"
+	"github.com/openai/openai-go/v3/responses"
 )
 
 func AnthropicResponse(prompt string) {
@@ -37,6 +39,30 @@ func AnthropicResponse(prompt string) {
 	}
 	if err := stream.Err(); err != nil {
 		log.Fatal(err)
+	}
+}
+
+func OAIResponse(prompt string) {
+
+	ctx := context.Background()
+
+	client := openai.NewClient()
+
+	stream := client.Responses.NewStreaming(ctx, responses.ResponseNewParams{
+		Model:        openai.ChatModelGPT5_2,
+		Instructions: openai.String(systemPrompt()),
+		Input: responses.ResponseNewParamsInputUnion{
+			OfString: openai.String(prompt),
+		},
+	})
+
+	for stream.Next() {
+		event := stream.Current()
+		fmt.Print(event.Delta)
+	}
+
+	if stream.Err() != nil {
+		panic(stream.Err())
 	}
 }
 
