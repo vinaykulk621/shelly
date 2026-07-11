@@ -64,7 +64,13 @@ var rootCmd = &cobra.Command{
 			return nil
 		}
 
-		fmt.Println("No Anthropic or OpenAI API key found. Please set either `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` in your environment.")
+		_, ok = os.LookupEnv("GEMINI_API_KEY")
+		if ok {
+			requests.GeminiResponse(prompt)
+			return nil
+		}
+
+		fmt.Println("No Anthropic/OpenAI/Gemini API key found. Please set `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` or `GEMINI_API_KEY` in your environment.")
 
 		return nil
 	},
