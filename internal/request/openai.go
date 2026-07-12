@@ -3,8 +3,10 @@ package requests
 import (
 	"context"
 	"fmt"
+	"log"
 
 	"github.com/openai/openai-go/v3"
+	"github.com/openai/openai-go/v3/option"
 	"github.com/openai/openai-go/v3/responses"
 )
 
@@ -30,4 +32,21 @@ func OAIResponse(prompt string) {
 	if stream.Err() != nil {
 		panic(stream.Err())
 	}
+}
+
+func ListOpenAIModels(apiKey string) {
+	client := openai.NewClient(
+		option.WithAPIKey(apiKey),
+	)
+
+	pager := client.Models.ListAutoPaging(context.Background())
+
+	cnt := 1
+	for pager.Next() {
+		model := pager.Current()
+		fmt.Printf("%d --> %s", cnt, model.ID)
+		cnt += 1
+	}
+
+	log.Fatal(pager.Err())
 }

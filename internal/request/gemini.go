@@ -41,3 +41,25 @@ func GeminiResponse(prompt string) {
 	}
 
 }
+
+func ListGeminiModels(apiKey string) {
+	ctx := context.Background()
+
+	client, err := genai.NewClient(ctx, &genai.ClientConfig{
+		APIKey:  apiKey,
+		Backend: genai.BackendGeminiAPI,
+	})
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	models, err := client.Models.List(ctx, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for i, m := range models.Items {
+		fmt.Printf("%d --> %s", i+1, m.Name)
+	}
+}

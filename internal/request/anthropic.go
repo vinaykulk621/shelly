@@ -36,3 +36,18 @@ func AnthropicResponse(prompt string) {
 		log.Fatal(err)
 	}
 }
+
+func ListAnthropicModels(apiKey string) {
+	client := anthropic.NewClient()
+
+	ctx := context.Background()
+
+	page, err := client.Models.List(ctx, anthropic.ModelListParams{})
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for i, model := range page.Data {
+		fmt.Printf("%d --> %s", i+1, model.ID)
+	}
+}
