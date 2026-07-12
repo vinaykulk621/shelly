@@ -5,11 +5,14 @@ package cmd
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"os"
+	"path"
 	"strings"
 
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 	requests "github.com/vinaykulk621/shelly/internal/request"
 )
 
@@ -22,6 +25,9 @@ var rootCmd = &cobra.Command{
 	Long:  "AI in terminal",
 	// Uncomment the following line if your bare application
 	// has an action associated with it:
+	PreRunE: func(cmd *cobra.Command, args []string) error {
+		return initializeConfig(cmd)
+	},
 	RunE: func(cmd *cobra.Command, args []string) error {
 		var (
 			question  string
@@ -86,5 +92,64 @@ func Execute() {
 }
 
 func init() {
-	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is $HOME/.shelly.toml)")
+	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is $HOME/.shelly/shelly.toml)")
+}
+
+func initializeConfig(cmd *cobra.Command) error {
+	viper.SetEnvPrefix("SHELLY")
+	viper.AutomaticEnv()
+
+	home, err := os.UserHomeDir()
+	cobra.CheckErr(err)
+
+	if cfgFile != "" {
+		// Use config file from the flag.
+		viper.SetConfigFile(cfgFile)
+	} else {
+		// Search for a config file with the name "config" (without extension).
+		viper.AddConfigPath(path.Join(home, ".shelly"))
+		viper.SetConfigName("shelly")
+		viper.SetConfigType("toml")
+	}
+
+	if err := viper.ReadInConfig(); err != nil {
+		// It's okay if the config file doesn't exist.
+		var configFileNotFoundError viper.ConfigFileNotFoundError
+		if errors.As(err, &configFileNotFoundError) {
+
+			err = os.Mkdir(path.Join(home, ".shelly"), 0755)
+			if err != nil {
+				return err
+			}
+			viper.SetConfigType("toml")
+			viper.AddConfigPath(path.Join(home, ".shelly"))
+			viper.SetConfigName("shelly")
+			viper.SetConfigType("toml")
+
+			viper.SetDefault("providers.anthropic.enabled", true)
+			viper.SetDefault("providers.openai.enabled", true)
+			viper.SetDefault("providers.gemini.enabled", true)
+
+			configPath := path.Join(home, ".shelly", "shelly.toml")
+			if err = viper.WriteConfigAs(configPath); err != nil {
+				return err
+			}
+
+			if err := viper.ReadInConfig(); err != nil {
+				return err
+			}
+
+		} else {
+			return err
+		}
+	}
+
+	// This is the magic that makes the flag values available through Viper.
+	// It binds the full flag set of the command passed in.
+	err = viper.BindPFlags(cmd.Flags())
+	if err != nil {
+		return err
+	}
+
+	return nil
 }

@@ -1,5 +1,13 @@
 package requests
 
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/anthropics/anthropic-sdk-go"
+)
+
 func AnthropicResponse(prompt string) {
 	client := anthropic.NewClient()
 

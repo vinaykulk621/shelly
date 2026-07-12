@@ -9,7 +9,7 @@ import (
 	"google.golang.org/genai"
 )
 
-func TextGenTextOnlyPromptStreaming(prompt string) {
+func GeminiResponse(prompt string) {
 	// [START text_gen_text_only_prompt_streaming]
 	ctx := context.Background()
 	client, err := genai.NewClient(ctx, &genai.ClientConfig{
