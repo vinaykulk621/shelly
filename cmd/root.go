@@ -126,10 +126,20 @@ func initializeConfig(cmd *cobra.Command) error {
 			viper.SetConfigName("shelly")
 			viper.SetConfigType("toml")
 
-			viper.SetDefault("providers.anthropic.enabled", true)
-			viper.SetDefault("providers.openai.enabled", true)
-			viper.SetDefault("providers.gemini.enabled", true)
+			fmt.Println("Supported LLM providers: Anthropic, Openai, Gemini")
+			for _, provider := range []string{"ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY"} {
+				fmt.Printf("%s:\t", provider)
+				scanner := bufio.NewReader(os.Stdin)
 
+				input, err := scanner.ReadString('\n')
+				if err != nil {
+					return err
+				}
+				input = strings.TrimSpace(input)
+				if input != "" {
+					viper.Set(provider, input)
+				}
+			}
 			configPath := path.Join(home, ".shelly", "shelly.toml")
 			if err = viper.WriteConfigAs(configPath); err != nil {
 				return err
