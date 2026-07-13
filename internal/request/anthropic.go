@@ -6,6 +6,7 @@ import (
 	"log"
 
 	"github.com/anthropics/anthropic-sdk-go"
+	"github.com/anthropics/anthropic-sdk-go/option"
 )
 
 func AnthropicResponse(prompt string) {
@@ -38,13 +39,13 @@ func AnthropicResponse(prompt string) {
 }
 
 func ListAnthropicModels(apiKey string) {
-	client := anthropic.NewClient()
+	client := anthropic.NewClient(option.WithAPIKey(apiKey))
 
 	ctx := context.Background()
 
 	page, err := client.Models.List(ctx, anthropic.ModelListParams{})
 	if err != nil {
-		log.Fatal(err)
+		log.Fatalf("failed to list models, err: %v", err)
 	}
 
 	for i, model := range page.Data {

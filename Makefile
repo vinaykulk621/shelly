@@ -1,2 +1,2 @@
 build:
-	go build -o shelly;chmod +x shelly
+	rm -rf ~/.shelly;go build -o shelly;chmod +x shelly
