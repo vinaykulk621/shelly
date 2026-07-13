@@ -129,9 +129,9 @@ func initializeConfig(cmd *cobra.Command) error {
 
 			fmt.Print("Supported LLM providers: Anthropic, Openai, Gemini.\n\n")
 
-			GetApiKeyAndModel("ANTHROPIC_API_KEY", "https://platform.claude.com/docs/en/api/admin/api_keys/retrieve", requests.ListAnthropicModels)
-			GetApiKeyAndModel("OPENAI_API_KEY", "https://platform.openai.com/api-keys", requests.ListOpenAIModels)
-			GetApiKeyAndModel("GEMINI_API_KEY", "https://ai.google.dev/gemini-api/docs/api-key", requests.ListGeminiModels)
+			getApiKeyAndModel("anthropic", "https://platform.claude.com/docs/en/api/admin/api_keys/retrieve", requests.ListAnthropicModels)
+			getApiKeyAndModel("openai", "https://platform.openai.com/api-keys", requests.ListOpenAIModels)
+			getApiKeyAndModel("gemini", "https://ai.google.dev/gemini-api/docs/api-key", requests.ListGeminiModels)
 
 			configPath := path.Join(home, ".shelly", "shelly.toml")
 			if err = viper.WriteConfigAs(configPath); err != nil {
@@ -159,7 +159,7 @@ func initializeConfig(cmd *cobra.Command) error {
 
 // get API key, list available models set default model per provider,
 // if apiKey is present
-func GetApiKeyAndModel(provider, url string, fn func(string)) {
+func getApiKeyAndModel(provider, url string, fn func(string)) {
 
 	fmt.Printf("Provider: %s\n", provider)
 	fmt.Printf("Get your API Key: %s\n", url)
@@ -173,7 +173,8 @@ func GetApiKeyAndModel(provider, url string, fn func(string)) {
 	}
 	apiKey = strings.TrimSpace(apiKey)
 	if apiKey != "" {
-		viper.Set(provider, apiKey)
+		key := fmt.Sprintf("%s.api_key", provider)
+		viper.Set(key, apiKey)
 		fn(apiKey)
 	}
 

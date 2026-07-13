@@ -1,11 +1,15 @@
 package requests
 
 import (
+	"bufio"
 	"context"
 	"fmt"
 	"log"
 	"os"
+	"strconv"
+	"strings"
 
+	"github.com/spf13/viper"
 	"google.golang.org/genai"
 )
 
@@ -59,7 +63,25 @@ func ListGeminiModels(apiKey string) {
 		log.Fatal(err)
 	}
 
+	avlModels := make(map[int]string)
 	for i, m := range models.Items {
 		fmt.Printf("%d --> %s", i+1, m.Name)
+		avlModels[i+1] = m.Name
 	}
+
+	fmt.Print("\n\nwhich one of these models should be selected as default model?")
+	fmt.Printf("Enter number(%d-%d):\t", 1, len(avlModels))
+	scanner := bufio.NewScanner(os.Stdin)
+
+	var input string
+	if scanner.Scan() {
+		input = scanner.Text()
+		input = strings.TrimSpace(input)
+	}
+
+	modelIndx, err := strconv.Atoi(input)
+	if err != nil {
+		log.Fatalf("expected valid number between 1-%d, got: %s", len(avlModels), input)
+	}
+	viper.Set("gemini.model", avlModels[modelIndx])
 }

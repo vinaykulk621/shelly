@@ -1,12 +1,17 @@
 package requests
 
 import (
+	"bufio"
 	"context"
 	"fmt"
 	"log"
+	"os"
+	"strconv"
+	"strings"
 
 	"github.com/anthropics/anthropic-sdk-go"
 	"github.com/anthropics/anthropic-sdk-go/option"
+	"github.com/spf13/viper"
 )
 
 func AnthropicResponse(prompt string) {
@@ -48,7 +53,25 @@ func ListAnthropicModels(apiKey string) {
 		log.Fatalf("failed to list models, err: %v", err)
 	}
 
+	models := make(map[int]string)
 	for i, model := range page.Data {
 		fmt.Printf("%d --> %s", i+1, model.ID)
+		models[i+1] = model.ID
 	}
+
+	fmt.Print("\n\nwhich one of these models should be selected as default model?")
+	fmt.Printf("Enter number(%d-%d):\t", 1, len(models))
+	scanner := bufio.NewScanner(os.Stdin)
+
+	var input string
+	if scanner.Scan() {
+		input = scanner.Text()
+		input = strings.TrimSpace(input)
+	}
+
+	modelIndx, err := strconv.Atoi(input)
+	if err != nil {
+		log.Fatalf("expected valid number between 1-%d, got: %s", len(models), input)
+	}
+	viper.Set("anthropic.model", models[modelIndx])
 }
