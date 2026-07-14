@@ -15,10 +15,17 @@ import (
 )
 
 func AnthropicResponse(prompt string) {
-	client := anthropic.NewClient()
+	apiKey := viper.Get("anthropic.api_key")
+	antApiKey := apiKey.(string)
+	client := anthropic.NewClient(option.WithAPIKey(antApiKey))
+	modelName := viper.Get("anthropic.model")
+	antModel, ok := modelName.(string)
+	if !ok {
+		log.Fatal(ok)
+	}
 
 	stream := client.Messages.NewStreaming(context.TODO(), anthropic.MessageNewParams{
-		Model:     anthropic.ModelClaudeOpus4_6,
+		Model:     anthropic.Model(antModel),
 		MaxTokens: 256,
 		System: []anthropic.TextBlockParam{
 			{Text: systemPrompt()},

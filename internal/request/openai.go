@@ -19,10 +19,17 @@ func OAIResponse(prompt string) {
 
 	ctx := context.Background()
 
-	client := openai.NewClient()
+	apiKey := viper.Get("anthropic.api_key")
+	oaiApiKey := apiKey.(string)
+	modelName := viper.Get("anthropic.model")
+	oaiModel, ok := modelName.(string)
+	if !ok {
+		log.Fatal(ok)
+	}
+	client := openai.NewClient(option.WithAPIKey(oaiApiKey))
 
 	stream := client.Responses.NewStreaming(ctx, responses.ResponseNewParams{
-		Model:        openai.ChatModelGPT5_2,
+		Model:        openai.ChatModel(oaiModel),
 		Instructions: openai.String(systemPrompt()),
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String(prompt),

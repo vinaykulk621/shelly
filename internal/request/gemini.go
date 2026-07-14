@@ -14,10 +14,21 @@ import (
 )
 
 func GeminiResponse(prompt string) {
-	// [START text_gen_text_only_prompt_streaming]
+
+	modelName := viper.Get("gemini.model")
+	geminiModel, ok := modelName.(string)
+	if !ok {
+		log.Fatal(ok)
+	}
+
+	apiKey := viper.Get("gemini.api_key")
+	geminiApiKey := apiKey.(string)
+	if !ok {
+		log.Fatal(ok)
+	}
 	ctx := context.Background()
 	client, err := genai.NewClient(ctx, &genai.ClientConfig{
-		APIKey:  os.Getenv("GEMINI_API_KEY"),
+		APIKey:  geminiApiKey,
 		Backend: genai.BackendGeminiAPI,
 	})
 	if err != nil {
@@ -34,7 +45,7 @@ func GeminiResponse(prompt string) {
 
 	for response, err := range client.Models.GenerateContentStream(
 		ctx,
-		"gemini-3.5-flash",
+		geminiModel,
 		contents,
 		config,
 	) {
