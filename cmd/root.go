@@ -50,36 +50,32 @@ var rootCmd = &cobra.Command{
 			}
 		}
 
-		if len(args) == 0 {
-			return cmd.Help()
-		}
 		if len(args) > 0 {
 			question = strings.Join(args, " ")
 		}
 
 		prompt := fmt.Sprintf("PipedData: %s\n\nUserQuestion: %s", pipeInput, question)
 
-		_, ok := os.LookupEnv("ANTHROPIC_API_KEY")
-		if ok {
-			requests.AnthropicResponse(prompt)
-			return nil
+		provider := viper.Get("default.provider")
+		provider, ok := provider.(string)
+		if !ok {
+			return fmt.Errorf("default model provider missing in config file")
 		}
 
-		_, ok = os.LookupEnv("OPENAI_API_KEY")
-		if ok {
+		if provider == "" {
+			return fmt.Errorf("no default model provider set in config file")
+		}
+
+		switch provider {
+		case "openai":
 			requests.OAIResponse(prompt)
-			return nil
-		}
-
-		_, ok = os.LookupEnv("GEMINI_API_KEY")
-		if ok {
+		case "anthropic":
+			requests.AnthropicResponse(prompt)
+		default:
 			requests.GeminiResponse(prompt)
-			return nil
 		}
-
-		fmt.Println("No Anthropic/OpenAI/Gemini API key found. Please set `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` or `GEMINI_API_KEY` in your environment.")
-
 		return nil
+
 	},
 }
 
@@ -94,6 +90,7 @@ func Execute() {
 
 func init() {
 	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is $HOME/.shelly/shelly.toml)")
+	rootCmd.Flags().Bool("edit", false, "edit config file")
 }
 
 func initializeConfig(cmd *cobra.Command) error {
@@ -102,6 +99,15 @@ func initializeConfig(cmd *cobra.Command) error {
 
 	home, err := os.UserHomeDir()
 	cobra.CheckErr(err)
+
+	editFlag := cmd.Flags().Lookup("edit")
+
+	var configPath string
+	if cfgFile != "" {
+		configPath = cfgFile
+	} else {
+		configPath = path.Join(home, ".shelly", "shelly.toml")
+	}
 
 	if cfgFile != "" {
 		// Use config file from the flag.
@@ -154,6 +160,10 @@ func initializeConfig(cmd *cobra.Command) error {
 		return err
 	}
 
+	if editFlag != nil && editFlag.Value.String() == "true" {
+		fmt.Printf("edit config file: '%s'", configPath)
+	}
+
 	return nil
 }
 
@@ -176,6 +186,16 @@ func getApiKeyAndModel(provider, url string, fn func(string)) {
 		key := fmt.Sprintf("%s.api_key", provider)
 		viper.Set(key, apiKey)
 		fn(apiKey)
+
+		fmt.Print("Would you like to make this as default provider?(y/n):\t")
+		defaultModel, err := scanner.ReadString('\n')
+		if err != nil {
+			log.Fatal(err)
+		}
+		defaultModel = strings.ToLower(strings.TrimSpace(defaultModel))
+		if defaultModel == "y" {
+			viper.Set("default.provider", provider)
+		}
 	}
 
 	fmt.Println()
