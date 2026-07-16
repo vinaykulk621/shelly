@@ -66,6 +66,10 @@ var rootCmd = &cobra.Command{
 			return fmt.Errorf("no default model provider set in config file")
 		}
 
+		if provider != "anthropic" && provider != "openai" && provider != "gemini" {
+			return fmt.Errorf("invalid provider: '%s', expected 'openai' or 'anthropic' or 'gemini'", provider)
+		}
+
 		switch provider {
 		case "openai":
 			requests.OAIResponse(prompt)
@@ -188,12 +192,12 @@ func getApiKeyAndModel(provider, url string, fn func(string)) {
 		fn(apiKey)
 
 		fmt.Print("Would you like to make this as default provider?(y/n):\t")
-		defaultModel, err := scanner.ReadString('\n')
+		isDefaultProvider, err := scanner.ReadString('\n')
 		if err != nil {
 			log.Fatal(err)
 		}
-		defaultModel = strings.ToLower(strings.TrimSpace(defaultModel))
-		if defaultModel == "y" {
+		isDefaultProvider = strings.ToLower(strings.TrimSpace(isDefaultProvider))
+		if isDefaultProvider == "y" {
 			viper.Set("default.provider", provider)
 		}
 	}
