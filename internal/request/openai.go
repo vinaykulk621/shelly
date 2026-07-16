@@ -19,12 +19,16 @@ func OAIResponse(prompt string) {
 
 	ctx := context.Background()
 
-	apiKey := viper.Get("anthropic.api_key")
-	oaiApiKey := apiKey.(string)
-	modelName := viper.Get("anthropic.model")
+	apiKey := viper.Get("openai.api_key")
+	oaiApiKey, ok := apiKey.(string)
+	if !ok {
+		log.Fatal("failed to get openai apiKey from shelly.conf, please check")
+	}
+
+	modelName := viper.Get("openai.model")
 	oaiModel, ok := modelName.(string)
 	if !ok {
-		log.Fatal(ok)
+		log.Fatal("failed to get openai model name from shelly.conf, please check")
 	}
 	client := openai.NewClient(option.WithAPIKey(oaiApiKey))
 

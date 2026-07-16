@@ -18,13 +18,13 @@ func GeminiResponse(prompt string) {
 	modelName := viper.Get("gemini.model")
 	geminiModel, ok := modelName.(string)
 	if !ok {
-		log.Fatal(ok)
+		log.Fatal("failed to get gemini apiKey from shelly.conf, please check")
 	}
 
 	apiKey := viper.Get("gemini.api_key")
 	geminiApiKey := apiKey.(string)
 	if !ok {
-		log.Fatal(ok)
+		log.Fatal("failed to get gemini model name from shelly.conf, please check")
 	}
 	ctx := context.Background()
 	client, err := genai.NewClient(ctx, &genai.ClientConfig{

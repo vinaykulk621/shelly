@@ -16,12 +16,16 @@ import (
 
 func AnthropicResponse(prompt string) {
 	apiKey := viper.Get("anthropic.api_key")
-	antApiKey := apiKey.(string)
+	antApiKey, ok := apiKey.(string)
+	if !ok {
+		log.Fatal("failed to get anthropic apiKey from shelly.conf, please check")
+	}
+
 	client := anthropic.NewClient(option.WithAPIKey(antApiKey))
 	modelName := viper.Get("anthropic.model")
 	antModel, ok := modelName.(string)
 	if !ok {
-		log.Fatal(ok)
+		log.Fatal("failed to get anthropic model name from shelly.conf, please check")
 	}
 
 	stream := client.Messages.NewStreaming(context.TODO(), anthropic.MessageNewParams{
