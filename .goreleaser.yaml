@@ -14,15 +14,12 @@ before:
     - go mod tidy
 
 builds:
-  - main: ./...
+  - main: .
     env:
       - CGO_ENABLED=0
     goos:
       - linux
-      - windows
-      - darwin
     goarch:
-      - arm64
       - amd64
       - "386"
 
@@ -36,10 +33,6 @@ archives:
       {{- else if eq .Arch "386" }}i386
       {{- else }}{{ .Arch }}{{ end }}
       {{- if .Arm }}v{{ .Arm }}{{ end }}
-    # use zip for windows archives
-    format_overrides:
-      - goos: windows
-        formats: [zip]
 
 changelog:
   sort: asc
@@ -50,7 +43,3 @@ changelog:
 
 release:
   footer: >-
-
-    ---
-
-    Released by [GoReleaser](https://github.com/goreleaser/goreleaser).
