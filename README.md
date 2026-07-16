@@ -1,6 +1,6 @@
 # SHELLY
 
-AI assistant for your terminal. Pipe command output and get intelligent responses.
+An AI assistant for your terminal that does exactly what it's meant to do: provide intelligence for command output and natural language questions.
 
 ## Quick Start
 
