@@ -1,2 +1,4 @@
 # shelly binary
 shelly
+# Added by goreleaser init:
+dist/
